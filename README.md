@@ -1,4 +1,5 @@
 # LinkSphere
+<<<<<<< HEAD
 
 LinkSphere is a learning project: a URL-shortening service built with Java 17 and Spring Boot.
 
@@ -120,3 +121,6 @@ src/main/java/com/linksphere/
 ## Learning and portfolio note
 
 Build, run, test, and understand each feature before adding it to your resume. This repository is an independent educational implementation; it is not an Amazon or AWS product.
+=======
+Full-stack URL Shortener using Java, Spring Boot, React, MySQL and Redis
+>>>>>>> c3ca116fec3b4033416c333c67a1b3ebe5041a29
