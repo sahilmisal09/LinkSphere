@@ -1,126 +1,268 @@
-# LinkSphere
-<<<<<<< HEAD
+﻿# LinkSphere - Distributed URL Shortener
 
-LinkSphere is a learning project: a URL-shortening service built with Java 17 and Spring Boot.
+LinkSphere is a backend-focused URL shortening application built with Java and Spring Boot. It provides secure user authentication, personalized URL management, public redirection, and Redis-based caching.
 
-## Current milestone
+The project demonstrates backend engineering concepts including REST API design, authentication, database integration, caching, containerization, and automated testing.
 
-This starter milestone provides:
-- Create a short URL
-- Redirect from a short code to its original URL
-- List saved URLs
-- Delete a URL by short code
-- MySQL persistence
-- Redis connection configuration (caching will be implemented in the next milestone)
-- Docker Compose for local MySQL and Redis
+## Features
 
-**Not implemented yet:** user registration/login, JWT authorization, per-user URL ownership, React UI, automated CI/CD, and production deployment. Do not describe these as completed until they are built and tested.
+- **User Authentication:** User registration and login using JWT.
+- **Password Security:** Password hashing using BCrypt.
+- **URL Shortening:** Generate unique 7-character alphanumeric short codes.
+- **URL Management:** Create, list, retrieve, and delete URLs.
+- **User Isolation:** Users can access and manage only their own URLs.
+- **Public Redirection:** Redirect short URLs to their original destinations using HTTP 302.
+- **Redis Caching:** Cache URL lookup results to improve redirect performance.
+- **Cache Eviction:** Remove cached entries when URLs are deleted.
+- **Input Validation:** Validate user details and submitted URLs.
+- **Containerization:** Run the application and its dependencies using Docker Compose.
 
-## Tech stack
+## Technology Stack
 
-- Java 17
-- Spring Boot 3.4.5
-- Spring Web, Validation, Spring Data JPA
-- MySQL 8.4
-- Redis 7
-- Maven
-- Docker and Docker Compose
+| Category | Technologies |
+|---|---|
+| Language | Java 17 |
+| Backend | Spring Boot 3 |
+| Security | Spring Security, JWT, BCrypt |
+| Database | MySQL 8.4 |
+| Caching | Redis 7 |
+| Build Tool | Maven |
+| Containerization | Docker, Docker Compose |
+| Testing | JUnit 5, Spring Boot Test |
+| Version Control | Git, GitHub |
 
-## Requirements
+## Architecture Overview
 
-Install Java 17+, Maven 3.9+, and Docker Desktop (or Docker Engine with Compose).
-
-## Run locally
-
-1. Copy `.env.example` to `.env`.
-2. Change the sample database passwords in `.env`.
-3. Start database services:
-
-   ```bash
-   docker compose up -d
-   ```
-
-4. Run the Spring Boot application:
-
-   ```bash
-   mvn spring-boot:run
-   ```
-
-The API will be available at `http://localhost:8080`.
-
-## API endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/urls` | Create a short URL |
-| GET | `/api/urls` | List saved URLs |
-| GET | `/api/urls/{code}` | Get URL details |
-| DELETE | `/api/urls/{code}` | Delete URL |
-| GET | `/{code}` | Redirect to original URL |
-
-### Create a short URL
-
-```bash
-curl -X POST http://localhost:8080/api/urls \
-  -H "Content-Type: application/json" \
-  -d '{"originalUrl":"https://example.com/articles/hello-world"}'
+```text
+                 Client
+                   |
+                   v
+             Spring Boot API
+                   |
+          +--------+--------+
+          |                 |
+          v                 v
+     Spring Security     URL Services
+          |                 |
+          v            +----+----+
+       JWT Auth        |         |
+                       v         v
+                    MySQL     Redis
+                  (Storage)   (Cache)
 ```
 
-Example response:
+## API Endpoints
+
+### Authentication
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register a new user | Public |
+| POST | `/api/auth/login` | Authenticate a user | Public |
+
+### URL Management
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/api/urls` | Create a short URL | Authenticated |
+| GET | `/api/urls` | Get the current user's URLs | Authenticated |
+| GET | `/api/urls/{code}` | Get a URL by short code | Authenticated |
+| DELETE | `/api/urls/{code}` | Delete a URL | Authenticated |
+
+### Public Redirection
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/{code}` | Redirect to the original URL | Public |
+
+## Getting Started
+
+### Prerequisites
+
+- Java 17
+- Maven
+- Docker Desktop
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd LinkSphere
+```
+
+### 2. Configure Environment Variables
+
+Copy the example environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Update the local `.env` file with your own database passwords and a secure Base64-encoded JWT secret.
+
+**Important:** Never commit `.env` or share your credentials publicly.
+
+### 3. Start the Application
+
+Start the application and its dependencies:
+
+```bash
+docker compose up -d --build
+```
+
+Check the running containers:
+
+```bash
+docker compose ps
+```
+
+The application is configured to use:
+
+- Application: `http://localhost:8081`
+- MySQL: `localhost:3306`
+- Redis: `localhost:6379`
+
+### 4. Stop the Application
+
+```bash
+docker compose down
+```
+
+To also remove the persistent MySQL data volume:
+
+```bash
+docker compose down -v
+```
+
+**Warning:** The `-v` option deletes the database volume and its stored data.
+
+## Example API Requests
+
+### Register
+
+```http
+POST /api/auth/register
+Content-Type: application/json
+```
 
 ```json
 {
-  "shortCode": "a1B2c3D",
-  "originalUrl": "https://example.com/articles/hello-world",
-  "shortUrl": "http://localhost:8080/a1B2c3D",
-  "createdAt": "2026-12-04T12:00:00"
+  "name": "Your Name",
+  "email": "user@example.com",
+  "password": "your-password"
 }
 ```
 
-The short code is generated randomly. The service checks for collisions before saving.
+### Login
 
-## Configuration
-
-Database and Redis connection settings are in `src/main/resources/application.properties`.
-For local development, the default values match `docker-compose.yml`. Change credentials before sharing or deploying the project. Never commit real passwords or secret keys.
-
-## Project structure
-
-```text
-src/main/java/com/linksphere/
-├── LinkSphereApplication.java
-├── config/
-│   └── RedisConfig.java
-├── controller/
-│   ├── RedirectController.java
-│   └── UrlController.java
-├── dto/
-│   ├── CreateUrlRequest.java
-│   └── UrlResponse.java
-├── entity/
-│   └── Url.java
-├── exception/
-│   ├── GlobalExceptionHandler.java
-│   └── ResourceNotFoundException.java
-├── repository/
-│   └── UrlRepository.java
-└── service/
-    └── UrlService.java
+```http
+POST /api/auth/login
+Content-Type: application/json
 ```
 
-## Roadmap
+```json
+{
+  "email": "user@example.com",
+  "password": "your-password"
+}
+```
 
-1. Backend URL management foundation
-2. Unit and integration tests
-3. Redis caching
-4. Authentication and JWT security
-5. React frontend
-6. Dockerize the backend and add GitHub Actions CI
-7. Deploy using suitable free-tier hosting (subject to current provider limits)
+Use the returned JWT as a Bearer token for protected endpoints:
 
-## Learning and portfolio note
+```http
+Authorization: Bearer <YOUR_JWT_TOKEN>
+```
 
-Build, run, test, and understand each feature before adding it to your resume. This repository is an independent educational implementation; it is not an Amazon or AWS product.
-=======
-Full-stack URL Shortener using Java, Spring Boot, React, MySQL and Redis
->>>>>>> c3ca116fec3b4033416c333c67a1b3ebe5041a29
+### Create a Short URL
+
+```http
+POST /api/urls
+Authorization: Bearer <YOUR_JWT_TOKEN>
+Content-Type: application/json
+```
+
+```json
+{
+  "originalUrl": "https://www.example.com"
+}
+```
+
+### Redirect
+
+Open the generated short URL in a browser:
+
+```text
+http://localhost:8081/Ab12Cd3
+```
+
+The application responds with an HTTP 302 redirect when the short code exists.
+
+## Testing
+
+Run the automated tests using Maven:
+
+```bash
+mvn test
+```
+
+The integration tests require the configured application dependencies, including MySQL and Redis, and the required environment variables.
+
+## Project Structure
+
+```text
+LinkSphere/
+â”œâ”€â”€ .github/
+â”‚   â””â”€â”€ workflows/
+â”‚       â””â”€â”€ ci.yml
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ main/
+â”‚   â”‚   â”œâ”€â”€ java/com/linksphere/
+â”‚   â”‚   â”‚   â”œâ”€â”€ config/
+â”‚   â”‚   â”‚   â”œâ”€â”€ controller/
+â”‚   â”‚   â”‚   â”œâ”€â”€ dto/
+â”‚   â”‚   â”‚   â”œâ”€â”€ entity/
+â”‚   â”‚   â”‚   â”œâ”€â”€ exception/
+â”‚   â”‚   â”‚   â”œâ”€â”€ repository/
+â”‚   â”‚   â”‚   â”œâ”€â”€ security/
+â”‚   â”‚   â”‚   â””â”€â”€ service/
+â”‚   â”‚   â””â”€â”€ resources/
+â”‚   â””â”€â”€ test/
+â”œâ”€â”€ .dockerignore
+â”œâ”€â”€ .env.example
+â”œâ”€â”€ .gitignore
+â”œâ”€â”€ Dockerfile
+â”œâ”€â”€ docker-compose.yml
+â”œâ”€â”€ pom.xml
+â””â”€â”€ README.md
+```
+
+## Security Notes
+
+- JWT-based stateless authentication.
+- BCrypt password hashing.
+- Protected URL-management endpoints.
+- User-level resource ownership checks.
+- Input validation for registration and URL creation.
+- Credentials and JWT secrets are supplied through environment variables.
+
+## Future Improvements
+
+- GitHub Actions CI pipeline.
+- API documentation using OpenAPI/Swagger.
+- Rate limiting.
+- Monitoring and application metrics.
+- Free-platform deployment.
+- Performance and load testing.
+
+## Project Status
+
+**Development:** In progress
+
+LinkSphere is an educational backend engineering project focused on demonstrating practical Java, Spring Boot, database, caching, security, and DevOps fundamentals.
+
+## Author
+
+**Sahil Misal**
+
+GitHub: https://github.com/sahilmisal09
