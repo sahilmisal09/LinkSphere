@@ -6,3 +6,5 @@ target/
 .env
 *.log
 startup-error.txt
+.env.*
+!.env.example
