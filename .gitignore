@@ -8,3 +8,6 @@ target/
 startup-error.txt
 .env.*
 !.env.example
+
+node_modules/
+dist/
