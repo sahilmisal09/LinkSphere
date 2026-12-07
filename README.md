@@ -1,8 +1,7 @@
 ﻿# LinkSphere - Distributed URL Shortener
 
-LinkSphere is a backend-focused URL shortening application built with Java and Spring Boot. It provides secure user authentication, personalized URL management, public redirection, and Redis-based caching.
-
-The project demonstrates backend engineering concepts including REST API design, authentication, database integration, caching, containerization, and automated testing.
+Live Demo: https://linksphere.pages.dev
+A full-stack URL shortening application built with Java, Spring Boot, React, and MySQL, featuring URL management, analytics, Redis caching, and a responsive dashboard
 
 ## Features
 
