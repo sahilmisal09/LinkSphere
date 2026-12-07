@@ -1,6 +1,7 @@
 ﻿# LinkSphere - Distributed URL Shortener
 
 Live Demo: https://linksphere.pages.dev
+
 A full-stack URL shortening application built with Java, Spring Boot, React, and MySQL, featuring URL management, analytics, Redis caching, and a responsive dashboard
 
 ## Features
